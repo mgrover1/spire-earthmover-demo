@@ -14,7 +14,8 @@ The walkthrough notebook is written for **energy desks** evaluating extended-ran
 
 | Path | Purpose |
 |-|-|
-| `notebooks/Spire_AI_S2S_on_Earthmover.ipynb` | The webinar walkthrough, North America focus (Colab-ready; Project Pythia template) |
+| `notebooks/Spire_AI_S2S_on_Earthmover.ipynb` | The v3.0 walkthrough, North America focus: the 38-start window, a case study, and pooled skill (Colab-ready; Project Pythia template) |
+| `v3.0/` | Images for the v3.0 Earthmover listing |
 | `notebooks/Spire_AI_S2S_on_Earthmover_India.ipynb` | Asia webinar variant of the walkthrough: Indian summer monsoon focus (rainfall anomaly + 850 hPa flow, T-max, metro rainfall fans, regional area means) |
 | `notebooks/Spire_AI_S2S_seam_diagnostic.ipynb` | Diagnosis of the 0°/360° longitude seam artifact, the post-processing fix, and the checks to verify a repaired store |
 | `pyproject.toml` + `uv.lock` | `uv`-managed Python environment, pinned for reproducibility |
@@ -62,16 +63,14 @@ Or open the notebook in [Google Colab](https://colab.research.google.com/) and r
 
 ## What the notebooks show
 
-### `Spire_AI_S2S_on_Earthmover.ipynb` — webinar walkthrough
+### `Spire_AI_S2S_on_Earthmover.ipynb` — v3.0 walkthrough: the 2026 test set
 
 | Section | What it does |
 |-|-|
-| **Open the dataset** | One `xr.open_zarr` call per zarr group (`mean_stddev`, `percentiles`, `probabilities`, `anomalies`, `regimes`); picks the latest valid issuance |
-| **500 hPa pattern, wks 1–6** | Anomaly fill + absolute height contours over North America |
-| **T-max anomaly, wks 1–6** | Weekly-mean 2-m T-max anomaly (°F vs ERA5 1991–2020) over North America |
-| **Weather regimes** | Daily CONUS regime probability bars |
-| **Load-center fans** | 200-member percentile fans at Houston, Chicago, New York and Washington |
-| **ISO area means** | Cosine-weighted PJM / MISO / ERCOT / NYISO T-max anomaly curves over the full horizon |
+| **Open the dataset** | One `xr.open_zarr` call per zarr group (`members`, `mean_stddev`, `percentiles`, `probabilities`, `anomalies`, the `*_weekly` groups, `regimes`); lists the 38 starts |
+| **1 · The 38-start window** | CONUS regime probabilities and PJM / MISO / ERCOT / NYISO T-max anomalies for weeks 3–4, one bar or point per start |
+| **2 · Case study: one start** | 500 hPa pattern and T-max anomaly (weeks 1–6), CONUS regimes, 201-member fans at four hubs, ISO curves, and the forecast against ERA5 with its CRPSS / RPSS |
+| **3 · Skill over all 38 starts** | CRPSS and RPSS for weeks 3–6 against ERA5, pooled over the test set (reads about 100 GB of ERA5) |
 
 ### `Spire_AI_S2S_on_Earthmover_India.ipynb` — Asia webinar walkthrough (Indian monsoon)
 
@@ -101,14 +100,13 @@ Same open recipe and helpers as the North America notebook, with the regional se
 | Property | Value |
 |-|-|
 | **Provider** | Spire Global |
-| **Access path** | `Spire/saifs-s2s-hindcast` on Earthmover / `arraylake` (real-time sibling: `Spire/saifs-s2s-daily`, 15-issuance rolling window) |
-| **Record** | 1096 preallocated `reference_time` slots; 221 valid issuances to date (2026-01-01 → 2026-08-09), NaT-filled where empty and not chronologically ordered on disk |
-| **Forecast horizon** | 46 days, daily resolved |
-| **Ensemble size** | 200 probabilistic members |
-| **Grid** | 0.5° global, 361 × 720, longitudes `[0, 359.5]` |
-| **Format** | Zarr v3 (Icechunk-backed), one global map per chunk |
-| **Headline variables** | 2-m T-max / T-min, 10-m and 100-m wind, MSLP, precipitation, downward shortwave, geopotential height (500 / 850 hPa), thickness |
-| **Underlying observations** | Spire's commercial smallsat constellation: GNSS radio occultation, GNSS-R soil moisture, ocean surface winds, SST |
+| **Access path** | `Spire/saifs-s2s-hindcast` on Earthmover / `arraylake` |
+| **Record** | Spire AI-S2S v3.0 2026 test set: 38 live-like weekly forecasts, Thursdays 2026-02-12 → 2026-10-29, 00 UTC; operational from January 2027 |
+| **Forecast horizon** | 46 days, daily resolved; weekly (Monday–Sunday) groups for weeks 1–6 |
+| **Ensemble size** | 201 equally likely members, all in the `members` group |
+| **Grid** | 1.5° global, 121 × 240, longitudes `[0, 358.5]` |
+| **Format** | Zarr v3 (Icechunk-backed) |
+| **Headline variables** | 2-m temperature (mean / min / max), 10-m and 100-m wind, MSLP, precipitation, downward shortwave, OLR, soil moisture, upper-air fields at 200 / 500 / 850 / 1000 hPa, thickness |
 
 See Spire's [AI-S2S launch announcement](https://spire.com/blog/weather-climate/spire-global-unveils-its-ai-s2s-model-with-groundbreaking-long-range-weather-forecasting/) for the science background.
 
@@ -122,7 +120,6 @@ See Spire's [AI-S2S launch announcement](https://spire.com/blog/weather-climate/
 | `KeyError: 'Spire/saifs-s2s-hindcast'` | Your account isn't entitled to this repo yet — request access on the Earthmover marketplace listing. |
 | `ValueError: unable to decode ... zarr_format=3` | You're on `zarr<3`. `uv sync` pins `zarr>=3`; if you're outside `uv`, upgrade explicitly. |
 | Cartopy fails to render coastlines on first run | Cartopy downloads the Natural Earth shapefiles on first call (~10 MB). Re-run the cell. |
-| `.sel(reference_time=...)` raises on NaT | The store has NaT-filled slots. Select the exact `reference_time` first, then use `method='nearest'` on lat/lon, as the notebook does. |
 
 ---
 
